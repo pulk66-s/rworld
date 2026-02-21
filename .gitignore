@@ -1,0 +1,40 @@
+# Rust build artifacts
+/target
+Cargo.lock
+**/*.rs.bk
+*.pdb
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Development
+.idea/
+.vscode/
+.fleet/
+
+
+# Added by cargo
+#
+# already existing elements were commented out
+
+#/target
+test.rest

@@ -1,0 +1,9 @@
+[package]
+name = "user_permission_svc"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+user = { path = "../user_svc" }
+common = { path = "../common" }
+sqlx = { version = "0.8.6", features = ["runtime-tokio", "tls-rustls", "postgres"] }

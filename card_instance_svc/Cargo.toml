@@ -1,0 +1,9 @@
+[package]
+name = "card_instance"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+card = { path = "../card_svc" }
+user = { path = "../user_svc" }
+common = { path = "../common" }

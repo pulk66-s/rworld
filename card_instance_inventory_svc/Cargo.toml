@@ -1,0 +1,13 @@
+[package]
+name = "card_instance_inventory"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+axum = "0.8"
+card_instance = { path = "../card_instance_svc" }
+inventory = { path = "../inventory_svc" }
+common = { path = "../common" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8.6", features = ["runtime-tokio", "tls-rustls", "postgres"] }

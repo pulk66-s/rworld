@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+    "common",
+    "user_svc",
+    "auth_svc",
+    "helio",
+    "bori",
+    "inventory_svc",
+    "card_instance_inventory_svc",
+    "card_svc",
+    "card_instance_svc",
+    "item_svc", "item_instance_svc", "item_instance_inventory_svc", "user_permission_svc",
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
