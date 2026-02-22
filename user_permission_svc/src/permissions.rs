@@ -94,3 +94,25 @@ impl ServiceList {
         }
     }
 }
+
+pub fn all_actions() -> Vec<ActionPermission> {
+    vec![
+        ActionPermission::Create,
+        ActionPermission::Read,
+        ActionPermission::Update,
+        ActionPermission::Delete,
+    ]
+}
+
+pub fn all_services() -> Vec<ServiceList> {
+    vec![
+        ServiceList::Item,
+        ServiceList::ItemInstance,
+        ServiceList::ItemInstanceInventory,
+        ServiceList::UserPermission,
+        ServiceList::User,
+        ServiceList::Card,
+        ServiceList::CardInstance,
+        ServiceList::CardInstanceInventory,
+    ]
+}

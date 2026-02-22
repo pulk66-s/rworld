@@ -9,6 +9,7 @@ auth = { path = "../auth_svc" }
 user = { path = "../user_svc" }
 item_instance_inventory_svc = { path = "../item_instance_inventory_svc" }
 inventory = { path = "../inventory_svc" }
+user_permission_svc = { path = "../user_permission_svc" }
 common = { path = "../common" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

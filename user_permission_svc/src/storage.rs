@@ -13,6 +13,7 @@ struct PermissionRow {
     action: String,
 }
 
+#[derive(Clone)]
 pub struct PermissionStorage {
     db: SQLConnector,
 }
@@ -125,14 +126,16 @@ impl Storage<Permission> for PermissionStorage {
 
     async fn save_one(&self, data: Permission) -> Result<Permission, String> {
         let row = sqlx::query_as::<_, PermissionRow>(
-            "WITH inserted AS (\
+            "WITH upserted AS (\
                 INSERT INTO permissions (user_id, service, action)\
                 VALUES ($1, $2, $3)\
+                ON CONFLICT (user_id, service, action)\
+                DO UPDATE SET service = EXCLUDED.service\
                 RETURNING user_id, service, action\
             )\
-            SELECT i.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, i.service, i.action\
-            FROM inserted i\
-            JOIN users u ON u.id = i.user_id",
+            SELECT p.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, p.service, p.action\
+            FROM upserted p\
+            JOIN users u ON u.id = p.user_id",
         )
         .bind(data.user().id)
         .bind(data.svc().as_str())

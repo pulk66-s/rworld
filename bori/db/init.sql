@@ -26,3 +26,12 @@ CREATE TABLE
         CONSTRAINT fk_card_inventories_item FOREIGN KEY (item_id) REFERENCES card_instances (id) ON DELETE CASCADE,
         PRIMARY KEY (inventory_id, item_id)
     );
+
+CREATE TABLE
+    IF NOT EXISTS permissions (
+        user_id BIGINT NOT NULL,
+        service TEXT NOT NULL,
+        action TEXT NOT NULL,
+        CONSTRAINT fk_permissions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        CONSTRAINT uq_permissions_user_service_action UNIQUE (user_id, service, action)
+    );
