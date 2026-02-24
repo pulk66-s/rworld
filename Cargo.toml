@@ -16,6 +16,8 @@ members = [
     "user_permission_svc",
     "history",
     "wallet_svc",
+    "minio",
+    "portfolio_svc",
 ]
 
 [workspace.package]
