@@ -38,11 +38,14 @@ impl MinioClient {
     }
 
     pub fn get_bucket(&self, bucket_name: &str) -> Result<Bucket> {
-        let bucket = Bucket::new(
+        let mut bucket = Bucket::new(
             bucket_name,
             self.region.clone(),
             self.credentials.clone(),
         )?;
+        
+        // Disable SSL verification for insecure connections
+        bucket = bucket.with_path_style();
         
         Ok(*bucket)
     }

@@ -1,9 +1,0 @@
-[package]
-name = "item_instance_svc"
-edition.workspace = true
-version.workspace = true
-
-[dependencies]
-item = { path = "../item_svc" }
-user = { path = "../user_svc" }
-common = { path = "../common" }

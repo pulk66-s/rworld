@@ -4,20 +4,13 @@ members = [
     "common",
     "user_svc",
     "auth_svc",
-    "helio",
-    "bori",
     "inventory_svc",
-    "card_instance_inventory_svc",
-    "card_svc",
-    "card_instance_svc",
-    "item_svc",
-    "item_instance_svc",
-    "item_instance_inventory_svc",
     "user_permission_svc",
     "history",
     "wallet_svc",
     "minio",
     "portfolio_svc",
+    "crawler",
 ]
 
 [workspace.package]

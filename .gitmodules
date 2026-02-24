@@ -1,0 +1,3 @@
+[submodule "stock-treemap"]
+	path = stock-treemap
+	url = git@github.com:BastienBoymond/stock-treemap.git

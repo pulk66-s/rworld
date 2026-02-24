@@ -50,10 +50,11 @@ where
     }
 
     async fn register(&self, name: &str, email: &str, password: &str) -> Result<User, String> {
-        self.user_service
-            .get_user_by_email(email)
-            .await?
-            .ok_or("User with this email already exists".to_string())?;
+        // Check if user already exists
+        if self.user_service.get_user_by_email(email).await?.is_some() {
+            return Err("User with this email already exists".to_string());
+        }
+        
         let hashed_password = hash(password, DEFAULT_COST).map_err(|e| e.to_string())?;
         let new_user = User::new(name.to_string(), email.to_string(), hashed_password);
 
