@@ -10,7 +10,12 @@ members = [
     "card_instance_inventory_svc",
     "card_svc",
     "card_instance_svc",
-    "item_svc", "item_instance_svc", "item_instance_inventory_svc", "user_permission_svc",
+    "item_svc",
+    "item_instance_svc",
+    "item_instance_inventory_svc",
+    "user_permission_svc",
+    "album_svc",
+    "daily_card_drop_svc",
 ]
 
 [workspace.package]
