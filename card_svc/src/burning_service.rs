@@ -1,4 +1,4 @@
-use crate::{Card, CardRarity, DustStorage};
+use crate::{Card, CardCondition, CardRarity, DustStorage};
 use common::{NamedEntity, Storage};
 use serde::{Deserialize, Serialize};
 
@@ -28,13 +28,14 @@ impl<S: Storage<Card>> BurningService<S> {
     }
 
     /// Burn a single card and award dust to the user
-    pub async fn burn_card(&self, user_id: UserId, card_id: u32) -> Result<BurnResult, String> {
+    /// Note: condition parameter should come from the CardInstance being burned
+    pub async fn burn_card(&self, user_id: UserId, card_id: u32, condition: CardCondition) -> Result<BurnResult, String> {
         // Retrieve the card
         let card = self.card_storage.find_one(card_id).await?
             .ok_or_else(|| format!("Card {} not found", card_id))?;
 
         // Calculate dust based on condition and rarity
-        let dust_earned = self.calculate_dust_value(&card)?;
+        let dust_earned = self.calculate_dust_value(&card, condition)?;
 
         // Delete the card
         self.card_storage.delete(card_id).await?;
@@ -45,18 +46,23 @@ impl<S: Storage<Card>> BurningService<S> {
         Ok(BurnResult {
             card_name: card.name().clone(),
             card_rarity: card.rarity_str().to_string(),
-            card_condition: card.condition_str().to_string(),
+            card_condition: condition.as_str().to_string(),
             dust_earned,
             total_dust,
         })
     }
 
     /// Burn multiple cards at once
-    pub async fn burn_cards(&self, user_id: UserId, card_ids: Vec<u32>) -> Result<Vec<BurnResult>, String> {
+    /// Note: conditions parameter should come from the CardInstances being burned (same order as card_ids)
+    pub async fn burn_cards(&self, user_id: UserId, card_ids: Vec<u32>, conditions: Vec<CardCondition>) -> Result<Vec<BurnResult>, String> {
+        if card_ids.len() != conditions.len() {
+            return Err("card_ids and conditions must have the same length".to_string());
+        }
+
         let mut results = Vec::new();
 
-        for card_id in card_ids {
-            let result = self.burn_card(user_id, card_id).await?;
+        for (card_id, condition) in card_ids.into_iter().zip(conditions.into_iter()) {
+            let result = self.burn_card(user_id, card_id, condition).await?;
             results.push(result);
         }
 
@@ -64,8 +70,7 @@ impl<S: Storage<Card>> BurningService<S> {
     }
 
     /// Calculate dust value for a card based on condition and rarity
-    fn calculate_dust_value(&self, card: &Card) -> Result<u32, String> {
-        let condition = card.condition()?;
+    fn calculate_dust_value(&self, card: &Card, condition: CardCondition) -> Result<u32, String> {
         let rarity = card.rarity()?;
 
         let base_dust = condition.dust_value();
@@ -86,10 +91,11 @@ impl<S: Storage<Card>> BurningService<S> {
     }
 
     /// Preview how much dust a card would give without burning it
-    pub async fn preview_burn(&self, card_id: u32) -> Result<u32, String> {
+    /// Note: condition parameter should come from the CardInstance
+    pub async fn preview_burn(&self, card_id: u32, condition: CardCondition) -> Result<u32, String> {
         let card = self.card_storage.find_one(card_id).await?
             .ok_or_else(|| format!("Card {} not found", card_id))?;
 
-        self.calculate_dust_value(&card)
+        self.calculate_dust_value(&card, condition)
     }
 }

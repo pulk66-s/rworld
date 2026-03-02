@@ -13,9 +13,15 @@ members = [
     "item_svc",
     "item_instance_svc",
     "item_instance_inventory_svc",
+    "frame_svc",
+    "frame_instance_svc",
+    "frame_instance_inventory_svc",
     "user_permission_svc",
     "album_svc",
     "daily_card_drop_svc",
+    "auction_svc",
+    "trading_svc",
+    "wishlist_svc",
 ]
 
 [workspace.package]

@@ -4,7 +4,9 @@ This document explains the card condition system, burning mechanics, and upgrade
 
 ## Card Conditions
 
-Cards have conditions that affect their value. Conditions are ordered from worst to best:
+**Note:** Condition is a property of card instances, not cards themselves. Each instance of the same card can have a different condition.
+
+Card instances have conditions that affect their value. Conditions are ordered from worst to best:
 
 1. **Damaged** - Heavily worn card
 2. **Played** - Visibly used card  
@@ -15,10 +17,17 @@ Cards have conditions that affect their value. Conditions are ordered from worst
 
 New cards default to **Near Mint** condition.
 
+## Architecture Note
+
+The `CardCondition` enum and related logic (dust values, upgrade costs) are defined in `card_svc`, but condition is stored on `CardInstance` in `card_instance_svc`. This means:
+- `Card` represents the card definition (name, rarity, description, etc.)
+- `CardInstance` represents a specific owned copy of a card with its own condition
+- Multiple instances of the same card can have different conditions
+
 ## Burning Cards for Dust
 
-When you burn a card, you receive dust based on:
-- **Card Condition**: Higher condition = more dust
+When you burn a card instance, you receive dust based on:
+- **Instance Condition**: Higher condition = more dust
 - **Card Rarity**: Rarer cards give more dust
 
 ### Dust Values by Condition
@@ -49,9 +58,9 @@ When you burn a card, you receive dust based on:
 - **Near Mint Rare**: 12 × 4 = 48 dust
 - **Mint Legendary**: 20 × 15 = 300 dust
 
-## Upgrading Card Condition
+## Upgrading Card Instance Condition
 
-You can spend dust to upgrade a card's condition to the next level.
+You can spend dust to upgrade a card instance's condition to the next level.
 
 ### Upgrade Costs
 
@@ -66,15 +75,20 @@ You can spend dust to upgrade a card's condition to the next level.
 
 ## Usage Examples
 
-### Burning a Card
+### Burning a Card Instance
 
 ```rust
-use card::{BurningService, CardStorage, DustStorage};
+use card::{BurningService, CardStorage, DustStorage, CardCondition};
 
 let burning_service = BurningService::new(card_storage, dust_storage);
 
-// Burn a single card
-let result = burning_service.burn_card(user_id, card_id).await?;
+// Get the card instance to burn (from your card_instance storage)
+// let card_instance = ...
+let condition = card_instance.condition();
+let card_id = card_instance.card_id();
+
+// Burn a single card instance
+let result = burning_service.burn_card(user_id, card_id, condition).await?;
 println!("Burned {} ({}) for {} dust", 
     result.card_name, 
     result.card_condition, 
@@ -82,19 +96,28 @@ println!("Burned {} ({}) for {} dust",
 );
 
 // Preview burn value without actually burning
-let dust_value = burning_service.preview_burn(card_id).await?;
+let dust_value = burning_service.preview_burn(card_id, condition).await?;
 println!("This card would give {} dust", dust_value);
 ```
 
-### Upgrading a Card
+### Upgrading a Card Instance
 
 ```rust
 use card::{UpgradeService, CardStorage, DustStorage};
+use card_instance::CardInstanceStorage;
 
 let upgrade_service = UpgradeService::new(card_storage, dust_storage);
 
+// Get the card instance to upgrade
+let mut card_instance = card_instance_storage.find_one(instance_id).await?;
+let current_condition = card_instance.condition();
+
 // Preview upgrade
-let preview = upgrade_service.preview_upgrade(user_id, card_id).await?;
+let preview = upgrade_service.preview_upgrade(
+    user_id, 
+    card_instance.card_id(), 
+    current_condition
+).await?;
 if let Some(cost) = preview.upgrade_cost {
     println!("Upgrade from {} to {} costs {} dust",
         preview.current_condition,
@@ -108,13 +131,22 @@ if let Some(cost) = preview.upgrade_cost {
 }
 
 // Perform upgrade
-let result = upgrade_service.upgrade_card(user_id, card_id).await?;
+let result = upgrade_service.upgrade_card(
+    user_id, 
+    card_instance.card_id(), 
+    current_condition
+).await?;
 println!("Upgraded {} from {} to {} for {} dust",
     result.card_name,
     result.previous_condition,
     result.new_condition,
     result.dust_spent
 );
+
+// Update the card instance with the new condition
+let new_condition = CardCondition::from_str(&result.new_condition)?;
+card_instance.set_condition(new_condition);
+card_instance_storage.save_one(card_instance).await?;
 ```
 
 ### Managing Dust

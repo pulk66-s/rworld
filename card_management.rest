@@ -1,0 +1,288 @@
+### Card Management REST Client
+### Base URL for Bori Unified Server
+@baseUrl = http://127.0.0.1:8081
+@userId = 1
+@inventoryId = 1
+@cardInstanceId = 1
+@cardId = 1
+
+### =========================================
+### IMPORTANT: Available Services in Bori
+### =========================================
+# The bori unified server currently exposes:
+# - Users (/users/*)
+# - Auth (/auth/*)
+# - Cards (/cards/*) - NEW!
+# - Card Inventory (/inventories/*/cards/*)
+# - Auctions (/auctions/*)
+#
+# NOT available in bori (run separate services):
+# - Card instance CRUD (card_instance_svc)
+# - Burning/Upgrading
+# - Tags system
+
+### =========================================
+### User Management
+### =========================================
+
+### Get user by email
+GET {{baseUrl}}/users/email/alice@bori.local
+
+### Get user by name
+GET {{baseUrl}}/users/name/alice
+
+### Create user directly
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "alice",
+  "email": "alice@bori.local",
+  "hashed_password": "$2b$12$abcdefghijklmnopqrstuv1234567890"
+}
+
+### =========================================
+### Authentication
+### =========================================
+
+### Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "alice",
+  "email": "alice@bori.local",
+  "password": "alice-pass"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@bori.local",
+  "password": "alice-pass"
+}
+
+### =========================================
+### Card Management (Base Cards)
+### =========================================
+
+### Create a new card
+POST {{baseUrl}}/cards
+Content-Type: application/json
+
+{
+  "name": "Fire Dragon",
+  "description": "A powerful dragon that breathes fire",
+  "rarity": "legendary",
+  "image_url": "https://example.com/fire-dragon.png"
+}
+
+### Create a common card
+POST {{baseUrl}}/cards
+Content-Type: application/json
+
+{
+  "name": "Forest Goblin",
+  "description": "A small creature from the woods",
+  "rarity": "common",
+  "image_url": null
+}
+
+### Create an epic card
+POST {{baseUrl}}/cards
+Content-Type: application/json
+
+{
+  "name": "Ice Wizard",
+  "description": "Master of frost and cold magic",
+  "rarity": "epic",
+  "image_url": "https://example.com/ice-wizard.png"
+}
+
+### List all cards
+GET {{baseUrl}}/cards
+
+### Get card by ID
+GET {{baseUrl}}/cards/{{cardId}}
+
+### Get card by name
+GET {{baseUrl}}/cards/name/Fire%20Dragon
+
+### Update card (description, rarity, image only - name cannot be changed)
+PUT {{baseUrl}}/cards/{{cardId}}
+Content-Type: application/json
+
+{
+  "description": "An ancient dragon with mastery over flames",
+  "rarity": "legendary",
+  "image_url": "https://example.com/fire-dragon-lord.png"
+}
+
+### Delete card
+DELETE {{baseUrl}}/cards/{{cardId}}
+
+### =========================================
+### Card Inventory Operations
+### =========================================
+
+### Add card instance to inventory
+POST {{baseUrl}}/inventories/{{inventoryId}}/cards/{{cardInstanceId}}/add
+Content-Type: application/json
+
+{
+  "quantity": 1
+}
+
+### Remove card instance from inventory
+POST {{baseUrl}}/inventories/{{inventoryId}}/cards/{{cardInstanceId}}/remove
+Content-Type: application/json
+
+{
+  "quantity": 1
+}
+
+### Get specific card quantity in inventory
+GET {{baseUrl}}/inventories/{{inventoryId}}/cards/{{cardInstanceId}}
+
+### List all cards in inventory
+GET {{baseUrl}}/inventories/{{inventoryId}}/cards
+
+### =========================================
+### Auction System (NEW!)
+### =========================================
+
+### Create an auction
+POST {{baseUrl}}/auctions
+Content-Type: application/json
+
+{
+  "seller_id": {{userId}},
+  "card_instance_id": {{cardInstanceId}},
+  "starting_price": 1000,
+  "buyout_price": 5000,
+  "duration_hours": 24
+}
+
+### List active auctions
+GET {{baseUrl}}/auctions?limit=20&offset=0
+
+### Get auction details with bids
+GET {{baseUrl}}/auctions/1
+
+### Place a bid
+POST {{baseUrl}}/auctions/1/bids
+Content-Type: application/json
+
+{
+  "bidder_id": 2,
+  "amount": 1500
+}
+
+### Cancel auction (seller only, no bids)
+POST {{baseUrl}}/auctions/1/cancel
+Content-Type: application/json
+
+{
+  "user_id": {{userId}}
+}
+
+### Get seller's auctions
+GET {{baseUrl}}/auctions/seller/{{userId}}
+
+### Get bidder's auctions
+GET {{baseUrl}}/auctions/bidder/{{userId}}
+
+### Process expired auctions (admin)
+POST {{baseUrl}}/auctions/process-expired
+
+### =========================================
+### Complete Workflow Example
+### =========================================
+
+### Step 1: Register users
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "seller_alice",
+  "email": "alice@example.com",
+  "password": "password123"
+}
+
+###
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{s (create/list/update/delete)
+# ✅ Card Inventory (add/remove/list)
+# ✅ Auctions & Bidding
+
+# Available Card Rarities:
+# - common, uncommon, rare, epic, legendary
+
+# To add card instance/burning/upgrading/tags to Bori:
+# - Create HTTP gateway/presenter for card_instance_svc
+# - Integrate in bori/src/main.rs
+# - Add routes in bori/src/http_server.rs
+# - See auction_svc or cardd instance 1 exists from database seed)
+POST {{baseUrl}}/inventories/1/cards/1/add
+Content-Type: application/json
+
+{
+  "quantity": 1
+}
+
+### Step 3: Create auction
+POST {{baseUrl}}/auctions
+Content-Type: application/json
+
+{
+  "seller_id": 1,
+  "card_instance_id": 1,
+  "starting_price": 1000,
+  "buyout_price": 5000,
+  "duration_hours": 24
+}
+
+### Step 4: Place bid
+POST {{baseUrl}}/auctions/1/bids
+Content-Type: application/json
+
+{
+  "bidder_id": 2,
+  "amount": 1500
+}
+
+### Step 5: Check auction status
+GET {{baseUrl}}/auctions/1
+
+### =========================================
+### Services NOT in Bori (Run Separately)
+### =========================================
+
+# To use these features, run the standalone services:
+# - card_svc (port 3010): Base card CRUD
+# - card_instance_svc (port 3020): Card instance CRUD  
+# - Burning/Upgrading: Part of card_svc
+# - Tags: Part of card_svc
+
+### Example: Running card_svc separately
+# Terminal: cargo run --bin card_svc
+# Then use: http://localhost:3010/cards
+
+### =========================================
+### Notes
+### =========================================
+
+# Current Bori Integration:
+# ✅ Users & Authentication
+# ✅ Card Inventory (add/remove/list)
+# ✅ Auctions & Bidding
+
+# To add card/instance CRUD to Bori:
+# - Create HTTP gateway/presenter for card_svc
+# - Integrate in bori/src/main.rs
+# - Add routes in bori/src/http_server.rs
+# - See auction_svc integration as example

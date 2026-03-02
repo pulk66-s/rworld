@@ -1,0 +1,361 @@
+### User Permission Service - Custom Permission Types
+### Examples of how to implement custom permissions for specific services
+### Base URL: http://localhost:3040
+
+@baseUrl = http://localhost:3040
+@userId = 1
+
+### ========================================
+### CUSTOM PERMISSIONS: FILE MANAGEMENT SYSTEM
+### ========================================
+### Custom Actions: upload, download, share, rename, archive
+### Custom Targets: document, image, video, audio, archive
+
+### Grant File Upload Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "document",
+  "action": "upload"
+}
+
+### ========================================
+### Grant File Download Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "document",
+  "action": "download"
+}
+
+### ========================================
+### Grant File Share Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "image",
+  "action": "share"
+}
+
+### ========================================
+### Grant Multiple File Permissions
+POST {{baseUrl}}/permissions/custom/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{userId}}, "target": "video", "action": "upload"},
+    {"user_id": {{userId}}, "target": "video", "action": "download"},
+    {"user_id": {{userId}}, "target": "audio", "action": "upload"}
+  ]
+}
+
+### ========================================
+### Check File Permission
+GET {{baseUrl}}/permissions/custom/user/{{userId}}/check?target=document&action=upload
+
+### ========================================
+### CUSTOM PERMISSIONS: ALBUM MANAGEMENT
+### ========================================
+### Custom Actions: view, edit, publish, feature, archive
+### Custom Targets: own_album, any_album, featured_album
+
+### Grant Album Viewing Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "own_album",
+  "action": "view"
+}
+
+### ========================================
+### Grant Album Editing Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "own_album",
+  "action": "edit"
+}
+
+### ========================================
+### Grant Album Publishing Permission (Admin)
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "any_album",
+  "action": "publish"
+}
+
+### ========================================
+### Grant Album Featuring Permission (Admin)
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "any_album",
+  "action": "feature"
+}
+
+### ========================================
+### CUSTOM PERMISSIONS: MARKETPLACE
+### ========================================
+### Custom Actions: list, buy, sell, trade, cancel, refund
+### Custom Targets: item_listing, card_listing, auction
+
+### Grant Item Listing Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "item_listing",
+  "action": "list"
+}
+
+### ========================================
+### Grant Trading Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "item_listing",
+  "action": "trade"
+}
+
+### ========================================
+### Grant Auction Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "auction",
+  "action": "list"
+}
+
+### ========================================
+### Grant Trading Permissions Bundle
+POST {{baseUrl}}/permissions/custom/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{userId}}, "target": "item_listing", "action": "buy"},
+    {"user_id": {{userId}}, "target": "item_listing", "action": "sell"},
+    {"user_id": {{userId}}, "target": "card_listing", "action": "buy"},
+    {"user_id": {{userId}}, "target": "card_listing", "action": "sell"},
+    {"user_id": {{userId}}, "target": "auction", "action": "bid"}
+  ]
+}
+
+### ========================================
+### CUSTOM PERMISSIONS: CARD CRAFTING
+### ========================================
+### Custom Actions: craft, upgrade, dismantle, enchant, fuse
+### Custom Targets: common_card, rare_card, epic_card, legendary_card
+
+### Grant Basic Crafting Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "common_card",
+  "action": "craft"
+}
+
+### ========================================
+### Grant Card Upgrade Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "rare_card",
+  "action": "upgrade"
+}
+
+### ========================================
+### Grant Card Dismantling Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "common_card",
+  "action": "dismantle"
+}
+
+### ========================================
+### Grant Advanced Crafting Bundle
+POST {{baseUrl}}/permissions/custom/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{userId}}, "target": "epic_card", "action": "craft"},
+    {"user_id": {{userId}}, "target": "epic_card", "action": "upgrade"},
+    {"user_id": {{userId}}, "target": "legendary_card", "action": "craft"},
+    {"user_id": {{userId}}, "target": "rare_card", "action": "fuse"}
+  ]
+}
+
+### ========================================
+### CUSTOM PERMISSIONS: SOCIAL FEATURES
+### ========================================
+### Custom Actions: message, friend, block, report, moderate
+### Custom Targets: user_profile, friend_list, chat, guild
+
+### Grant Messaging Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "chat",
+  "action": "message"
+}
+
+### ========================================
+### Grant Friend Management Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "friend_list",
+  "action": "friend"
+}
+
+### ========================================
+### Grant Moderation Permission (Admin)
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "user_profile",
+  "action": "moderate"
+}
+
+### ========================================
+### Grant Social Features Bundle
+POST {{baseUrl}}/permissions/custom/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{userId}}, "target": "chat", "action": "message"},
+    {"user_id": {{userId}}, "target": "friend_list", "action": "friend"},
+    {"user_id": {{userId}}, "target": "guild", "action": "join"},
+    {"user_id": {{userId}}, "target": "user_profile", "action": "view"}
+  ]
+}
+
+### ========================================
+### CUSTOM PERMISSIONS: DAILY REWARDS
+### ========================================
+### Custom Actions: claim, skip, reroll, preview
+### Custom Targets: daily_drop, weekly_bonus, monthly_reward
+
+### Grant Daily Drop Claim Permission
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "daily_drop",
+  "action": "claim"
+}
+
+### ========================================
+### Grant Reroll Permission (Premium Feature)
+POST {{baseUrl}}/permissions/custom
+Content-Type: application/json
+
+{
+  "user_id": {{userId}},
+  "target": "daily_drop",
+  "action": "reroll"
+}
+
+### ========================================
+### Grant Rewards Bundle
+POST {{baseUrl}}/permissions/custom/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{userId}}, "target": "daily_drop", "action": "claim"},
+    {"user_id": {{userId}}, "target": "weekly_bonus", "action": "claim"},
+    {"user_id": {{userId}}, "target": "monthly_reward", "action": "claim"},
+    {"user_id": {{userId}}, "target": "daily_drop", "action": "preview"}
+  ]
+}
+
+### ========================================
+### QUERY CUSTOM PERMISSIONS
+### ========================================
+
+### Get All Custom Permissions for User
+GET {{baseUrl}}/permissions/custom/user/{{userId}}
+
+### ========================================
+### Check Custom Permission
+GET {{baseUrl}}/permissions/custom/user/{{userId}}/check?target=document&action=upload
+
+### ========================================
+### Delete Custom Permission
+DELETE {{baseUrl}}/permissions/custom/user/{{userId}}?target=document&action=upload
+
+### ========================================
+### IMPLEMENTATION NOTES
+### ========================================
+# 
+# To implement custom permissions in your service:
+# 
+# 1. Define your custom action enum implementing PermissionAction trait
+# 2. Define your custom target enum implementing PermissionTarget trait
+# 3. Create a type alias: type MyPermission = Permission<MyTarget, MyAction>
+# 4. Use PermissionStorage<MyTarget, MyAction> with your database
+# 5. Create UserPermissionService with your custom types
+# 
+# Example code structure:
+# 
+# #[derive(Debug, Clone)]
+# pub enum FileAction {
+#     Upload, Download, Share, Rename
+# }
+# 
+# impl PermissionAction for FileAction {
+#     fn as_str(&self) -> &str { /* ... */ }
+#     fn from_str(value: &str) -> Result<Self, String> { /* ... */ }
+# }
+# 
+# #[derive(Debug, Clone)]
+# pub enum FileType {
+#     Document, Image, Video
+# }
+# 
+# impl PermissionTarget for FileType {
+#     fn as_str(&self) -> &str { /* ... */ }
+#     fn from_str(value: &str) -> Result<Self, String> { /* ... */ }
+# }
+# 
+# type FilePermission = Permission<FileType, FileAction>;
+# let storage = PermissionStorage::<FileType, FileAction>::new(db);
+# let service = UserPermissionService::new(storage);

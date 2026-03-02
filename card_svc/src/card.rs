@@ -148,7 +148,6 @@ pub struct Card {
     name: String,
     description: String,
     rarity: String,
-    condition: String,
     image_url: Option<String>,
 }
 
@@ -159,7 +158,6 @@ impl Card {
             name,
             description,
             rarity: rarity.as_str().to_string(),
-            condition: CardCondition::NearMint.as_str().to_string(),
             image_url,
         }
     }
@@ -169,7 +167,6 @@ impl Card {
         name: String,
         description: String,
         rarity: String,
-        condition: String,
         image_url: Option<String>,
     ) -> Self {
         Self {
@@ -177,7 +174,6 @@ impl Card {
             name,
             description,
             rarity,
-            condition,
             image_url,
         }
     }
@@ -198,14 +194,6 @@ impl Card {
         &self.rarity
     }
 
-    pub fn condition(&self) -> Result<CardCondition, String> {
-        CardCondition::from_str(&self.condition)
-    }
-
-    pub fn condition_str(&self) -> &str {
-        &self.condition
-    }
-
     pub fn image_url(&self) -> Option<&String> {
         self.image_url.as_ref()
     }
@@ -216,10 +204,6 @@ impl Card {
 
     pub fn set_rarity(&mut self, rarity: CardRarity) {
         self.rarity = rarity.as_str().to_string();
-    }
-
-    pub fn set_condition(&mut self, condition: CardCondition) {
-        self.condition = condition.as_str().to_string();
     }
 
     pub fn set_image_url(&mut self, image_url: Option<String>) {

@@ -7,3 +7,6 @@ version.workspace = true
 user = { path = "../user_svc" }
 common = { path = "../common" }
 sqlx = { version = "0.8.6", features = ["runtime-tokio", "tls-rustls", "postgres"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

@@ -1,0 +1,240 @@
+### User Permission Service - Admin Operations
+### Advanced permission management and bulk operations
+### Base URL: http://localhost:3040
+
+@baseUrl = http://localhost:3040
+@adminUserId = 1
+@regularUserId = 10
+@moderatorUserId = 20
+
+### ========================================
+### ROLE-BASED PERMISSION ASSIGNMENT
+### ========================================
+
+### Assign Admin Role - Full permissions across all services
+POST {{baseUrl}}/permissions/roles/admin
+Content-Type: application/json
+
+{
+  "user_id": {{adminUserId}},
+  "services": [
+    "item",
+    "item_instance",
+    "item_instance_inventory",
+    "card",
+    "card_instance",
+    "card_instance_inventory",
+    "user",
+    "user_permission"
+  ],
+  "actions": ["create", "read", "update", "delete"]
+}
+
+### ========================================
+### Assign Moderator Role - Read/Update permissions
+POST {{baseUrl}}/permissions/roles/moderator
+Content-Type: application/json
+
+{
+  "user_id": {{moderatorUserId}},
+  "services": ["item", "card", "user"],
+  "actions": ["read", "update"]
+}
+
+### ========================================
+### Assign Regular User Role - Basic read permissions
+POST {{baseUrl}}/permissions/roles/user
+Content-Type: application/json
+
+{
+  "user_id": {{regularUserId}},
+  "services": ["item", "card"],
+  "actions": ["read"]
+}
+
+### ========================================
+### BULK OPERATIONS
+### ========================================
+
+### Grant Permission to Multiple Users
+POST {{baseUrl}}/permissions/bulk/grant
+Content-Type: application/json
+
+{
+  "user_ids": [10, 11, 12, 13, 14],
+  "target": "card",
+  "action": "read"
+}
+
+### ========================================
+### Revoke Permission from Multiple Users
+POST {{baseUrl}}/permissions/bulk/revoke
+Content-Type: application/json
+
+{
+  "user_ids": [10, 11, 12],
+  "target": "card",
+  "action": "create"
+}
+
+### ========================================
+### Copy Permissions from One User to Another
+POST {{baseUrl}}/permissions/copy
+Content-Type: application/json
+
+{
+  "from_user_id": {{adminUserId}},
+  "to_user_id": 50
+}
+
+### ========================================
+### PERMISSION AUDITING
+### ========================================
+
+### Get All Permissions for a Service
+GET {{baseUrl}}/permissions/service/item
+
+### ========================================
+### Get All Users with Specific Permission
+GET {{baseUrl}}/permissions/search?target=card&action=delete
+
+### ========================================
+### Get Permission Statistics
+GET {{baseUrl}}/permissions/stats
+
+### ========================================
+### Get Permissions Count by User
+GET {{baseUrl}}/permissions/stats/by-user
+
+### ========================================
+### Get Permissions Count by Service
+GET {{baseUrl}}/permissions/stats/by-service
+
+### ========================================
+### PERMISSION TEMPLATES
+### ========================================
+
+### Create Permission Template
+POST {{baseUrl}}/permissions/templates
+Content-Type: application/json
+
+{
+  "name": "content_creator",
+  "description": "Can create and manage content",
+  "permissions": [
+    {"target": "item", "action": "create"},
+    {"target": "item", "action": "read"},
+    {"target": "item", "action": "update"},
+    {"target": "card", "action": "create"},
+    {"target": "card", "action": "read"},
+    {"target": "card", "action": "update"}
+  ]
+}
+
+### ========================================
+### Apply Template to User
+POST {{baseUrl}}/permissions/templates/content_creator/apply
+Content-Type: application/json
+
+{
+  "user_id": 30
+}
+
+### ========================================
+### List All Templates
+GET {{baseUrl}}/permissions/templates
+
+### ========================================
+### PERMISSION VALIDATION
+### ========================================
+
+### Validate User has Required Permissions
+POST {{baseUrl}}/permissions/validate
+Content-Type: application/json
+
+{
+  "user_id": {{adminUserId}},
+  "required_permissions": [
+    {"target": "user", "action": "create"},
+    {"target": "user", "action": "update"},
+    {"target": "user", "action": "delete"}
+  ]
+}
+
+### ========================================
+### Check if User can Perform Action
+POST {{baseUrl}}/permissions/can-perform
+Content-Type: application/json
+
+{
+  "user_id": {{regularUserId}},
+  "target": "card",
+  "action": "delete"
+}
+
+### ========================================
+### PERMISSION GROUPS
+### ========================================
+
+### Create Permission Group
+POST {{baseUrl}}/permissions/groups
+Content-Type: application/json
+
+{
+  "name": "inventory_managers",
+  "description": "Users who manage inventory",
+  "user_ids": [10, 11, 12],
+  "permissions": [
+    {"target": "item_instance_inventory", "action": "create"},
+    {"target": "item_instance_inventory", "action": "read"},
+    {"target": "item_instance_inventory", "action": "update"},
+    {"target": "card_instance_inventory", "action": "create"},
+    {"target": "card_instance_inventory", "action": "read"},
+    {"target": "card_instance_inventory", "action": "update"}
+  ]
+}
+
+### ========================================
+### Add User to Permission Group
+POST {{baseUrl}}/permissions/groups/inventory_managers/users
+Content-Type: application/json
+
+{
+  "user_id": 15
+}
+
+### ========================================
+### Remove User from Permission Group
+DELETE {{baseUrl}}/permissions/groups/inventory_managers/users/15
+
+### ========================================
+### EMERGENCY OPERATIONS
+### ========================================
+
+### Revoke All Permissions for User (Suspend)
+DELETE {{baseUrl}}/permissions/user/{{regularUserId}}/all
+
+### ========================================
+### Restore User Permissions from Backup
+POST {{baseUrl}}/permissions/user/{{regularUserId}}/restore
+Content-Type: application/json
+
+{
+  "backup_id": "backup_2026_02_28_12_00"
+}
+
+### ========================================
+### Export User Permissions
+GET {{baseUrl}}/permissions/user/{{adminUserId}}/export
+
+### ========================================
+### Import User Permissions
+POST {{baseUrl}}/permissions/user/50/import
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"target": "item", "action": "read"},
+    {"target": "card", "action": "read"}
+  ]
+}

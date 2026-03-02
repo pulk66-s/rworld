@@ -1,0 +1,334 @@
+### User Permission Service - Integration Scenarios
+### Real-world permission workflows across multiple services
+### Base URL: http://localhost:3040
+
+@baseUrl = http://localhost:3040
+@newUserId = 1000
+@moderatorId = 2000
+@adminId = 5000
+
+### ========================================
+### SCENARIO 1: NEW USER ONBOARDING
+### ========================================
+### When a new user registers, grant basic permissions
+
+### Step 1: Create user (handled by user_svc)
+# POST http://localhost:8081/auth/register
+# { "name": "newuser", "email": "newuser@example.com", "password": "pass123" }
+
+### Step 2: Grant basic read permissions to new user
+POST {{baseUrl}}/permissions/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{newUserId}}, "target": "item", "action": "read"},
+    {"user_id": {{newUserId}}, "target": "card", "action": "read"},
+    {"user_id": {{newUserId}}, "target": "item_instance", "action": "read"},
+    {"user_id": {{newUserId}}, "target": "card_instance", "action": "read"}
+  ]
+}
+
+### Step 3: Verify permissions were granted
+GET {{baseUrl}}/permissions/user/{{newUserId}}
+
+### ========================================
+### SCENARIO 2: USER PURCHASES PREMIUM
+### ========================================
+### When user upgrades to premium, grant additional permissions
+
+### Grant premium user permissions
+POST {{baseUrl}}/permissions/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{newUserId}}, "target": "item", "action": "create"},
+    {"user_id": {{newUserId}}, "target": "card_instance", "action": "create"},
+    {"user_id": {{newUserId}}, "target": "item_instance_inventory", "action": "update"},
+    {"user_id": {{newUserId}}, "target": "card_instance_inventory", "action": "update"}
+  ]
+}
+
+### Verify premium permissions
+GET {{baseUrl}}/permissions/user/{{newUserId}}
+
+### ========================================
+### SCENARIO 3: PROMOTE USER TO MODERATOR
+### ========================================
+### Grant moderator permissions for content management
+
+### Grant moderator permissions
+POST {{baseUrl}}/permissions/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{moderatorId}}, "target": "item", "action": "read"},
+    {"user_id": {{moderatorId}}, "target": "item", "action": "update"},
+    {"user_id": {{moderatorId}}, "target": "card", "action": "read"},
+    {"user_id": {{moderatorId}}, "target": "card", "action": "update"},
+    {"user_id": {{moderatorId}}, "target": "user", "action": "read"}
+  ]
+}
+
+### Verify moderator can update content
+GET {{baseUrl}}/permissions/user/{{moderatorId}}/check?target=card&action=update
+
+### ========================================
+### SCENARIO 4: DEMOTE MODERATOR TO USER
+### ========================================
+### Remove moderator privileges
+
+### Remove update permissions
+POST {{baseUrl}}/permissions/batch/revoke
+Content-Type: application/json
+
+{
+  "user_ids": [{{moderatorId}}],
+  "permissions": [
+    {"target": "item", "action": "update"},
+    {"target": "card", "action": "update"}
+  ]
+}
+
+### Verify moderator lost update permissions
+GET {{baseUrl}}/permissions/user/{{moderatorId}}/check?target=card&action=update
+
+### ========================================
+### SCENARIO 5: GRANT ADMIN FULL ACCESS
+### ========================================
+### Admin needs all permissions across all services
+
+### Grant full admin permissions
+POST {{baseUrl}}/permissions/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{adminId}}, "target": "item", "action": "create"},
+    {"user_id": {{adminId}}, "target": "item", "action": "read"},
+    {"user_id": {{adminId}}, "target": "item", "action": "update"},
+    {"user_id": {{adminId}}, "target": "item", "action": "delete"},
+    {"user_id": {{adminId}}, "target": "item_instance", "action": "create"},
+    {"user_id": {{adminId}}, "target": "item_instance", "action": "read"},
+    {"user_id": {{adminId}}, "target": "item_instance", "action": "update"},
+    {"user_id": {{adminId}}, "target": "item_instance", "action": "delete"},
+    {"user_id": {{adminId}}, "target": "item_instance_inventory", "action": "create"},
+    {"user_id": {{adminId}}, "target": "item_instance_inventory", "action": "read"},
+    {"user_id": {{adminId}}, "target": "item_instance_inventory", "action": "update"},
+    {"user_id": {{adminId}}, "target": "item_instance_inventory", "action": "delete"},
+    {"user_id": {{adminId}}, "target": "card", "action": "create"},
+    {"user_id": {{adminId}}, "target": "card", "action": "read"},
+    {"user_id": {{adminId}}, "target": "card", "action": "update"},
+    {"user_id": {{adminId}}, "target": "card", "action": "delete"},
+    {"user_id": {{adminId}}, "target": "card_instance", "action": "create"},
+    {"user_id": {{adminId}}, "target": "card_instance", "action": "read"},
+    {"user_id": {{adminId}}, "target": "card_instance", "action": "update"},
+    {"user_id": {{adminId}}, "target": "card_instance", "action": "delete"},
+    {"user_id": {{adminId}}, "target": "card_instance_inventory", "action": "create"},
+    {"user_id": {{adminId}}, "target": "card_instance_inventory", "action": "read"},
+    {"user_id": {{adminId}}, "target": "card_instance_inventory", "action": "update"},
+    {"user_id": {{adminId}}, "target": "card_instance_inventory", "action": "delete"},
+    {"user_id": {{adminId}}, "target": "user", "action": "create"},
+    {"user_id": {{adminId}}, "target": "user", "action": "read"},
+    {"user_id": {{adminId}}, "target": "user", "action": "update"},
+    {"user_id": {{adminId}}, "target": "user", "action": "delete"},
+    {"user_id": {{adminId}}, "target": "user_permission", "action": "create"},
+    {"user_id": {{adminId}}, "target": "user_permission", "action": "read"},
+    {"user_id": {{adminId}}, "target": "user_permission", "action": "update"},
+    {"user_id": {{adminId}}, "target": "user_permission", "action": "delete"}
+  ]
+}
+
+### Verify admin has all permissions
+GET {{baseUrl}}/permissions/user/{{adminId}}
+
+### ========================================
+### SCENARIO 6: USER ACCOUNT SUSPENSION
+### ========================================
+### Temporarily suspend user by removing all permissions
+
+### Backup current permissions first
+GET {{baseUrl}}/permissions/user/{{newUserId}}/export
+
+### Remove all permissions (suspension)
+DELETE {{baseUrl}}/permissions/user/{{newUserId}}/all
+
+### Verify user has no permissions
+GET {{baseUrl}}/permissions/user/{{newUserId}}
+
+### ========================================
+### SCENARIO 7: RESTORE SUSPENDED USER
+### ========================================
+### Restore user permissions after suspension ends
+
+### Restore basic user permissions
+POST {{baseUrl}}/permissions/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{newUserId}}, "target": "item", "action": "read"},
+    {"user_id": {{newUserId}}, "target": "card", "action": "read"}
+  ]
+}
+
+### ========================================
+### SCENARIO 8: TEMPORARY PERMISSION GRANT
+### ========================================
+### Grant temporary elevated permissions for special event
+
+### Grant special event permissions
+POST {{baseUrl}}/permissions/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": {{newUserId}}, "target": "card", "action": "create"},
+    {"user_id": {{newUserId}}, "target": "item", "action": "create"}
+  ]
+}
+
+### After event ends, revoke special permissions
+POST {{baseUrl}}/permissions/batch/revoke
+Content-Type: application/json
+
+{
+  "user_ids": [{{newUserId}}],
+  "permissions": [
+    {"target": "card", "action": "create"},
+    {"target": "item", "action": "create"}
+  ]
+}
+
+### ========================================
+### SCENARIO 9: PERMISSION MIGRATION
+### ========================================
+### Bulk update permissions for service changes
+
+### Get all users with old permission
+GET {{baseUrl}}/permissions/search?target=item&action=read
+
+### Migrate to new permission structure
+POST {{baseUrl}}/permissions/migrate
+Content-Type: application/json
+
+{
+  "from": {"target": "item", "action": "read"},
+  "to": {"target": "item_instance", "action": "read"},
+  "apply_to_all": true
+}
+
+### ========================================
+### SCENARIO 10: PERMISSION INHERITANCE
+### ========================================
+### Child users inherit parent permissions
+
+### Set parent user permissions
+POST {{baseUrl}}/permissions/batch
+Content-Type: application/json
+
+{
+  "permissions": [
+    {"user_id": 3000, "target": "item", "action": "read"},
+    {"user_id": 3000, "target": "card", "action": "read"}
+  ]
+}
+
+### Inherit permissions to child users
+POST {{baseUrl}}/permissions/inherit
+Content-Type: application/json
+
+{
+  "parent_user_id": 3000,
+  "child_user_ids": [3001, 3002, 3003]
+}
+
+### Verify child inherited permissions
+GET {{baseUrl}}/permissions/user/3001
+
+### ========================================
+### SCENARIO 11: CROSS-SERVICE PERMISSION CHECK
+### ========================================
+### Before allowing action in one service, check permission
+
+### User tries to create item (item_svc checks permission)
+# 1. item_svc receives request to create item for user 1000
+# 2. item_svc calls permission service
+
+GET {{baseUrl}}/permissions/user/{{newUserId}}/check?target=item&action=create
+
+# 3. If permission exists, allow action
+# 4. If permission missing, return 403 Forbidden
+
+### ========================================
+### SCENARIO 12: PERMISSION AUDIT LOG
+### ========================================
+### Track all permission changes for compliance
+
+### Get permission change history
+GET {{baseUrl}}/permissions/audit/user/{{newUserId}}
+
+### Get all permission changes in time range
+GET {{baseUrl}}/permissions/audit?start_date=2026-02-01&end_date=2026-02-28
+
+### Get permission changes by admin
+GET {{baseUrl}}/permissions/audit?modified_by={{adminId}}
+
+### ========================================
+### SCENARIO 13: BULK USER PERMISSION SETUP
+### ========================================
+### Initialize permissions for multiple new users
+
+POST {{baseUrl}}/permissions/bulk/initialize
+Content-Type: application/json
+
+{
+  "users": [
+    {
+      "user_id": 4001,
+      "role": "basic_user",
+      "permissions": [
+        {"target": "item", "action": "read"},
+        {"target": "card", "action": "read"}
+      ]
+    },
+    {
+      "user_id": 4002,
+      "role": "premium_user",
+      "permissions": [
+        {"target": "item", "action": "read"},
+        {"target": "item", "action": "create"},
+        {"target": "card", "action": "read"},
+        {"target": "card", "action": "create"}
+      ]
+    },
+    {
+      "user_id": 4003,
+      "role": "moderator",
+      "permissions": [
+        {"target": "item", "action": "read"},
+        {"target": "item", "action": "update"},
+        {"target": "card", "action": "read"},
+        {"target": "card", "action": "update"}
+      ]
+    }
+  ]
+}
+
+### ========================================
+### SCENARIO 14: PERMISSION CONFLICT RESOLUTION
+### ========================================
+### Handle conflicting permissions from different sources
+
+### Check for permission conflicts
+GET {{baseUrl}}/permissions/user/{{newUserId}}/conflicts
+
+### Resolve conflicts by priority
+POST {{baseUrl}}/permissions/user/{{newUserId}}/resolve-conflicts
+Content-Type: application/json
+
+{
+  "strategy": "most_permissive"
+}

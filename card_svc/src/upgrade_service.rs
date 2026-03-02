@@ -39,13 +39,14 @@ impl<S: Storage<Card>> UpgradeService<S> {
         }
     }
 
-    /// Upgrade a card's condition using dust
-    pub async fn upgrade_card(&self, user_id: UserId, card_id: u32) -> Result<UpgradeResult, String> {
-        // Retrieve the card
-        let mut card = self.card_storage.find_one(card_id).await?
+    /// Upgrade a card instance's condition using dust
+    /// Note: current_condition parameter should come from the CardInstance
+    /// The caller is responsible for updating the CardInstance with the new condition
+    pub async fn upgrade_card(&self, user_id: UserId, card_id: u32, current_condition: CardCondition) -> Result<UpgradeResult, String> {
+        // Retrieve the card for name information
+        let card = self.card_storage.find_one(card_id).await?
             .ok_or_else(|| format!("Card {} not found", card_id))?;
 
-        let current_condition = card.condition()?;
         let previous_condition_str = current_condition.as_str().to_string();
 
         // Check if upgrade is possible
@@ -67,13 +68,9 @@ impl<S: Storage<Card>> UpgradeService<S> {
         // Deduct dust
         let remaining_dust = self.dust_storage.subtract_dust(user_id, upgrade_cost as i64).await?;
 
-        // Update card condition
-        card.set_condition(next_condition);
-        let updated_card = self.card_storage.save_one(card).await?;
-
         Ok(UpgradeResult {
             card_id,
-            card_name: updated_card.name().clone(),
+            card_name: card.name().clone(),
             previous_condition: previous_condition_str,
             new_condition: next_condition.as_str().to_string(),
             dust_spent: upgrade_cost,
@@ -81,12 +78,12 @@ impl<S: Storage<Card>> UpgradeService<S> {
         })
     }
 
-    /// Preview the cost and outcome of upgrading a card
-    pub async fn preview_upgrade(&self, user_id: UserId, card_id: u32) -> Result<UpgradePreview, String> {
+    /// Preview the cost and outcome of upgrading a card instance
+    /// Note: current_condition parameter should come from the CardInstance
+    pub async fn preview_upgrade(&self, user_id: UserId, card_id: u32, current_condition: CardCondition) -> Result<UpgradePreview, String> {
         let card = self.card_storage.find_one(card_id).await?
             .ok_or_else(|| format!("Card {} not found", card_id))?;
 
-        let current_condition = card.condition()?;
         let next_condition = current_condition.next_condition();
         let upgrade_cost = current_condition.upgrade_cost();
 

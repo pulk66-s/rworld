@@ -1,4 +1,4 @@
-use card::Card;
+use card::{Card, CardCondition};
 use common::{Entity, EntityId};
 use user::User;
 
@@ -6,15 +6,21 @@ pub struct CardInstance {
     id: EntityId,
     card: Card,
     owner: User,
+    condition: CardCondition,
 }
 
 impl CardInstance {
     pub fn new(card: Card, owner: User) -> Self {
-        CardInstance { id: 0, card, owner }
+        CardInstance { 
+            id: 0, 
+            card, 
+            owner,
+            condition: CardCondition::NearMint, // Default condition for new instances
+        }
     }
 
-    pub fn with_id(id: EntityId, card: Card, owner: User) -> Self {
-        CardInstance { id, card, owner }
+    pub fn with_id(id: EntityId, card: Card, owner: User, condition: CardCondition) -> Self {
+        CardInstance { id, card, owner, condition }
     }
 
     pub fn card(&self) -> &Card {
@@ -27,6 +33,18 @@ impl CardInstance {
 
     pub fn card_id(&self) -> EntityId {
         self.card.id()
+    }
+
+    pub fn condition(&self) -> CardCondition {
+        self.condition
+    }
+
+    pub fn condition_str(&self) -> &'static str {
+        self.condition.as_str()
+    }
+
+    pub fn set_condition(&mut self, condition: CardCondition) {
+        self.condition = condition;
     }
 }
 

@@ -1,0 +1,9 @@
+[package]
+name = "frame_instance_svc"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+frame = { path = "../frame_svc" }
+user = { path = "../user_svc" }
+common = { path = "../common" }
