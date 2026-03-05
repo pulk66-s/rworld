@@ -95,3 +95,70 @@ $$ language 'plpgsql';
 
 CREATE TRIGGER update_auctions_updated_at BEFORE UPDATE ON auctions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- User Permission System Tables
+
+CREATE TABLE IF NOT EXISTS permissions (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    service VARCHAR(50) NOT NULL,
+    action VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CONSTRAINT fk_permissions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT unique_permission UNIQUE (user_id, service, action)
+);
+
+CREATE INDEX IF NOT EXISTS idx_permissions_user ON permissions(user_id);
+CREATE INDEX IF NOT EXISTS idx_permissions_service ON permissions(service);
+
+-- Trading System Tables
+
+CREATE TABLE IF NOT EXISTS trades (
+    id BIGSERIAL PRIMARY KEY,
+    proposer_id BIGINT NOT NULL,
+    receiver_id BIGINT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'cancelled', 'executed', 'counter_offered')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CONSTRAINT fk_trades_proposer FOREIGN KEY (proposer_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_trades_receiver FOREIGN KEY (receiver_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS trade_items (
+    id BIGSERIAL PRIMARY KEY,
+    trade_id BIGINT NOT NULL,
+    card_instance_id BIGINT NOT NULL,
+    owner_type VARCHAR(20) NOT NULL CHECK (owner_type IN ('proposer', 'receiver')),
+    CONSTRAINT fk_trade_items_trade FOREIGN KEY (trade_id) REFERENCES trades (id) ON DELETE CASCADE,
+    CONSTRAINT fk_trade_items_card FOREIGN KEY (card_instance_id) REFERENCES card_instances (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_trades_proposer ON trades(proposer_id);
+CREATE INDEX IF NOT EXISTS idx_trades_receiver ON trades(receiver_id);
+CREATE INDEX IF NOT EXISTS idx_trades_status ON trades(status);
+CREATE INDEX IF NOT EXISTS idx_trade_items_trade ON trade_items(trade_id);
+
+-- Wishlist System Tables
+
+CREATE TABLE IF NOT EXISTS wishlist_items (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    card_id BIGINT NOT NULL,
+    priority INTEGER DEFAULT 3 CHECK (priority >= 1 AND priority <= 5),
+    notes TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CONSTRAINT fk_wishlist_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_wishlist_card FOREIGN KEY (card_id) REFERENCES cards (id) ON DELETE CASCADE,
+    CONSTRAINT unique_wishlist_item UNIQUE (user_id, card_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_wishlist_user ON wishlist_items(user_id);
+CREATE INDEX IF NOT EXISTS idx_wishlist_card ON wishlist_items(card_id);
+CREATE INDEX IF NOT EXISTS idx_wishlist_priority ON wishlist_items(user_id, priority);
+
+CREATE TRIGGER update_trades_updated_at BEFORE UPDATE ON trades
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_wishlist_updated_at BEFORE UPDATE ON wishlist_items
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

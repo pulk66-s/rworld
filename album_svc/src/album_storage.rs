@@ -88,8 +88,8 @@ impl AlbumStorage for PostgresAlbumStorage {
         };
 
         // Get all cards in the album with their positions
-        let cards = sqlx::query_as::<_, (i32, i32, String, String, String, String, Option<String>)>(
-            "SELECT ac.slot_position, c.id, c.name, c.description, c.rarity, c.condition, c.image_url
+        let cards = sqlx::query_as::<_, (i32, i32, String, String, String, Option<String>)>(
+            "SELECT ac.slot_position, c.id, c.name, c.description, c.rarity, c.image_url
              FROM album_cards ac
              INNER JOIN cards c ON ac.card_id = c.id
              WHERE ac.album_id = $1
@@ -102,10 +102,10 @@ impl AlbumStorage for PostgresAlbumStorage {
 
         let cards_vec = cards
             .into_iter()
-            .map(|(slot_pos, id, name, desc, rarity, condition, img)| {
+            .map(|(slot_pos, id, name, desc, rarity, img)| {
                 (
                     slot_pos,
-                    Card::with_id(id, name, desc, rarity, condition, img),
+                    Card::with_id(id, name, desc, rarity, img),
                 )
             })
             .collect();

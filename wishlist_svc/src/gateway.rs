@@ -68,13 +68,13 @@ impl WishlistGateway {
     pub fn routes(self) -> Router {
         Router::new()
             .route("/wishlist", post(add_to_wishlist))
-            .route("/users/:user_id/wishlist", get(get_user_wishlist))
-            .route("/users/:user_id/wishlist/stats", get(get_wishlist_stats))
-            .route("/users/:user_id/wishlist/search", get(search_wishlist))
-            .route("/users/:user_id/wishlist/priority/:priority", get(get_by_priority))
-            .route("/wishlist/:item_id", put(update_wishlist_item))
-            .route("/wishlist/:item_id", delete(remove_from_wishlist))
-            .route("/users/:user_id/wishlist/check/:card_id", get(check_on_wishlist))
+            .route("/users/{user_id}/wishlist", get(get_user_wishlist))
+            .route("/users/{user_id}/wishlist/stats", get(get_wishlist_stats))
+            .route("/users/{user_id}/wishlist/search", get(search_wishlist))
+            .route("/users/{user_id}/wishlist/priority/{priority}", get(get_by_priority))
+            .route("/wishlist/{item_id}", put(update_wishlist_item))
+            .route("/wishlist/{item_id}", delete(remove_from_wishlist))
+            .route("/users/{user_id}/wishlist/check/{card_id}", get(check_on_wishlist))
             .with_state(self.service)
     }
 }

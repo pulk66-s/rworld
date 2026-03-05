@@ -49,6 +49,21 @@ where
     _phantom_action: std::marker::PhantomData<A>,
 }
 
+impl<R, T, A> Clone for UserPermissionService<R, T, A>
+where
+    R: PermissionRepository<T, A> + Send + Sync + Clone,
+    T: PermissionTarget,
+    A: PermissionAction,
+{
+    fn clone(&self) -> Self {
+        Self {
+            handler: self.handler.clone(),
+            _phantom_target: std::marker::PhantomData,
+            _phantom_action: std::marker::PhantomData,
+        }
+    }
+}
+
 impl<R, T, A> UserPermissionService<R, T, A>
 where
     R: PermissionRepository<T, A> + Send + Sync + Clone,

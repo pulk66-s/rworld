@@ -59,14 +59,14 @@ impl AlbumGateway {
 
     pub fn routes(self) -> Router {
         Router::new()
-            .route("/albums/:user_id", get(Self::get_user_albums))
-            .route("/albums/:user_id", post(Self::create_album))
-            .route("/albums/:user_id/:album_id", get(Self::get_album))
-            .route("/albums/:user_id/:album_id", put(Self::update_album))
-            .route("/albums/:user_id/:album_id", delete(Self::delete_album))
-            .route("/albums/:user_id/:album_id/cards", post(Self::add_card))
-            .route("/albums/:user_id/:album_id/cards/:slot_position", delete(Self::remove_card))
-            .route("/albums/:user_id/:album_id/render", get(Self::render_album))
+            .route("/albums/{user_id}", get(Self::get_user_albums))
+            .route("/albums/{user_id}", post(Self::create_album))
+            .route("/albums/{user_id}/{album_id}", get(Self::get_album))
+            .route("/albums/{user_id}/{album_id}", put(Self::update_album))
+            .route("/albums/{user_id}/{album_id}", delete(Self::delete_album))
+            .route("/albums/{user_id}/{album_id}/cards", post(Self::add_card))
+            .route("/albums/{user_id}/{album_id}/cards/{slot_position}", delete(Self::remove_card))
+            .route("/albums/{user_id}/{album_id}/render", get(Self::render_album))
             .with_state(self)
     }
 

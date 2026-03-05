@@ -13,6 +13,7 @@ struct PermissionRow {
     action: String,
 }
 
+#[derive(Clone)]
 pub struct PermissionStorage<T: PermissionTarget, A: PermissionAction> {
     db: SQLConnector,
     _phantom_target: std::marker::PhantomData<T>,
@@ -47,15 +48,15 @@ impl<T: PermissionTarget, A: PermissionAction> Storage<Permission<T, A>> for Per
     async fn delete(&self, id: u32) -> Result<Permission<T, A>, String> {
         let user_id = i64::from(id);
         let row = sqlx::query_as::<_, PermissionRow>(
-            "WITH deleted AS (\
-                DELETE FROM permissions\
-                WHERE ctid IN (\
-                    SELECT ctid FROM permissions WHERE user_id = $1 LIMIT 1\
-                )\
-                RETURNING user_id, service, action\
-            )\
-            SELECT d.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, d.service, d.action\
-            FROM deleted d\
+            "WITH deleted AS ( \
+                DELETE FROM permissions \
+                WHERE ctid IN ( \
+                    SELECT ctid FROM permissions WHERE user_id = $1 LIMIT 1 \
+                ) \
+                RETURNING user_id, service, action \
+            ) \
+            SELECT d.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, d.service, d.action \
+            FROM deleted d \
             JOIN users u ON u.id = d.user_id",
         )
         .bind(user_id)
@@ -69,13 +70,13 @@ impl<T: PermissionTarget, A: PermissionAction> Storage<Permission<T, A>> for Per
     async fn delete_many(&self, ids: Vec<u32>) -> Result<Vec<Permission<T, A>>, String> {
         let user_ids: Vec<i64> = ids.into_iter().map(i64::from).collect();
         let rows = sqlx::query_as::<_, PermissionRow>(
-            "WITH deleted AS (\
-                DELETE FROM permissions\
-                WHERE user_id = ANY($1)\
-                RETURNING user_id, service, action\
-            )\
-            SELECT d.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, d.service, d.action\
-            FROM deleted d\
+            "WITH deleted AS ( \
+                DELETE FROM permissions \
+                WHERE user_id = ANY($1) \
+                RETURNING user_id, service, action \
+            ) \
+            SELECT d.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, d.service, d.action \
+            FROM deleted d \
             JOIN users u ON u.id = d.user_id",
         )
         .bind(&user_ids)
@@ -89,9 +90,9 @@ impl<T: PermissionTarget, A: PermissionAction> Storage<Permission<T, A>> for Per
     async fn find_many(&self, ids: Vec<u32>) -> Result<Vec<Permission<T, A>>, String> {
         let user_ids: Vec<i64> = ids.into_iter().map(i64::from).collect();
         let rows = sqlx::query_as::<_, PermissionRow>(
-            "SELECT p.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, p.service, p.action\
-            FROM permissions p\
-            JOIN users u ON u.id = p.user_id\
+            "SELECT p.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, p.service, p.action \
+            FROM permissions p \
+            JOIN users u ON u.id = p.user_id \
             WHERE p.user_id = ANY($1)",
         )
         .bind(&user_ids)
@@ -105,11 +106,11 @@ impl<T: PermissionTarget, A: PermissionAction> Storage<Permission<T, A>> for Per
     async fn find_one(&self, id: u32) -> Result<Option<Permission<T, A>>, String> {
         let user_id = i64::from(id);
         let row = sqlx::query_as::<_, PermissionRow>(
-            "SELECT p.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, p.service, p.action\
-            FROM permissions p\
-            JOIN users u ON u.id = p.user_id\
-            WHERE p.user_id = $1\
-            ORDER BY p.service, p.action\
+            "SELECT p.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, p.service, p.action \
+            FROM permissions p \
+            JOIN users u ON u.id = p.user_id \
+            WHERE p.user_id = $1 \
+            ORDER BY p.service, p.action \
             LIMIT 1",
         )
         .bind(user_id)
@@ -131,13 +132,13 @@ impl<T: PermissionTarget, A: PermissionAction> Storage<Permission<T, A>> for Per
 
     async fn save_one(&self, data: Permission<T, A>) -> Result<Permission<T, A>, String> {
         let row = sqlx::query_as::<_, PermissionRow>(
-            "WITH inserted AS (\
-                INSERT INTO permissions (user_id, service, action)\
-                VALUES ($1, $2, $3)\
-                RETURNING user_id, service, action\
-            )\
-            SELECT i.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, i.service, i.action\
-            FROM inserted i\
+            "WITH inserted AS ( \
+                INSERT INTO permissions (user_id, service, action) \
+                VALUES ($1, $2, $3) \
+                RETURNING user_id, service, action \
+            ) \
+            SELECT i.user_id, u.name AS user_name, u.email AS user_email, u.hashed_password AS user_hashed_password, i.service, i.action \
+            FROM inserted i \
             JOIN users u ON u.id = i.user_id",
         )
         .bind(data.user().id)

@@ -1,0 +1,51 @@
+### Album API Test File
+### Base URL
+@baseUrl = http://127.0.0.1:8081
+@userId = 1
+
+### Create a new album
+POST {{baseUrl}}/albums/{{userId}}
+Content-Type: application/json
+
+{
+  "name": "My Legendary Collection",
+  "description": "Collection of my rarest cards",
+  "max_slots": 12
+}
+
+### Get all albums for a user
+GET {{baseUrl}}/albums/{{userId}}
+
+### Get specific album with cards
+@albumId = 1
+GET {{baseUrl}}/albums/{{userId}}/{{albumId}}
+
+### Update an album
+PUT {{baseUrl}}/albums/{{userId}}/{{albumId}}
+Content-Type: application/json
+
+{
+  "name": "My Epic Collection",
+  "description": "Updated description",
+  "max_slots": 16
+}
+
+### Add a card to an album
+@cardId = 1
+@slotPosition = 0
+POST {{baseUrl}}/albums/{{userId}}/{{albumId}}/cards
+Content-Type: application/json
+
+{
+  "card_id": {{cardId}},
+  "slot_position": {{slotPosition}}
+}
+
+### Remove a card from an album
+DELETE {{baseUrl}}/albums/{{userId}}/{{albumId}}/cards/{{slotPosition}}
+
+### Render album as image
+GET {{baseUrl}}/albums/{{userId}}/{{albumId}}/render?width=1200&height=800&cards_per_row=4&show_empty_slots=true
+
+### Delete an album
+DELETE {{baseUrl}}/albums/{{userId}}/{{albumId}}
