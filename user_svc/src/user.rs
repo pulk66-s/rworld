@@ -1,10 +1,11 @@
 use serde::{Deserialize, Serialize};
 
+pub type UserId = i64;
 pub type HashedPassword = String;
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
 pub struct User {
-    pub id: i64,
+    pub id: UserId,
     pub name: String,
     pub email: String,
     pub hashed_password: HashedPassword,

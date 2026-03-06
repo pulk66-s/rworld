@@ -7,6 +7,7 @@ mod tag;
 mod tag_storage;
 mod tag_service;
 mod gateway;
+pub mod migration;
 
 pub use card::*;
 pub use storage::*;

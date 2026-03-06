@@ -3,6 +3,7 @@ mod renderer;
 mod storage;
 mod service;
 mod gateway;
+pub mod migration;
 
 pub use instance::*;
 pub use renderer::*;

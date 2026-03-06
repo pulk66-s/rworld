@@ -2,6 +2,7 @@ use auction_svc::AuctionGateway;
 use trading_svc::TradeGateway;
 use wishlist_svc::WishlistGateway;
 use album_svc::AlbumGateway;
+use wallet_svc::WalletGateway;
 use auth::{AuthHttpPresenter, AuthServiceTrait};
 use axum::Router;
 use card::CardGateway;
@@ -11,7 +12,6 @@ use common::start_http_server;
 use inventory::InventoryStorage;
 use user::{UserHttpPresenter, UserServiceTrait};
 use user_permission_svc::PermissionGateway;
-use crate::minio_gateway::MinioGateway;
 
 pub struct UnifiedHttpServer<U: UserServiceTrait, A: AuthServiceTrait, I: InventoryStorage> {
     user_presenter: UserHttpPresenter<U>,
@@ -24,7 +24,7 @@ pub struct UnifiedHttpServer<U: UserServiceTrait, A: AuthServiceTrait, I: Invent
     wishlist_gateway: WishlistGateway,
     album_gateway: AlbumGateway,
     permission_gateway: PermissionGateway,
-    minio_gateway: MinioGateway,
+    wallet_gateway: WalletGateway,
 }
 
 impl<UserService, AuthService, InventoryService>
@@ -34,7 +34,7 @@ where
     AuthService: AuthServiceTrait + Send + Sync + Clone + 'static,
     InventoryService: InventoryStorage + Send + Sync + Clone + 'static,
 {
-    pub fn new(user: UserService, auth: AuthService, inventory: InventoryService, card_gateway: CardGateway, card_instance_gateway: CardInstanceGateway, auction_gateway: AuctionGateway, trade_gateway: TradeGateway, wishlist_gateway: WishlistGateway, album_gateway: AlbumGateway, permission_gateway: PermissionGateway, minio_gateway: MinioGateway) -> Self {
+    pub fn new(user: UserService, auth: AuthService, inventory: InventoryService, card_gateway: CardGateway, card_instance_gateway: CardInstanceGateway, auction_gateway: AuctionGateway, trade_gateway: TradeGateway, wishlist_gateway: WishlistGateway, album_gateway: AlbumGateway, permission_gateway: PermissionGateway, wallet_gateway: WalletGateway) -> Self {
         Self {
             user_presenter: UserHttpPresenter::new(user),
             auth_presenter: AuthHttpPresenter::new(auth),
@@ -46,7 +46,7 @@ where
             wishlist_gateway,
             album_gateway,
             permission_gateway,
-            minio_gateway,
+            wallet_gateway,
         }
     }
 
@@ -63,7 +63,7 @@ where
             .merge(self.wishlist_gateway.routes())
             .merge(self.album_gateway.routes())
             .merge(self.permission_gateway.routes())
-            .merge(self.minio_gateway.routes());
+            .merge(self.wallet_gateway.routes());
 
         start_http_server(router, address).await
     }

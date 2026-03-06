@@ -1,0 +1,9 @@
+[package]
+name = "pet"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+common = { path = "../common" }
+sqlx = { version = "0.8.6", features = ["runtime-tokio", "tls-rustls", "postgres"] }
+serde = { version = "1", features = ["derive"] }

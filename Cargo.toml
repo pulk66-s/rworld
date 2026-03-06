@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "common",
+    "history",
     "user_svc",
     "auth_svc",
     "helio",
@@ -22,6 +23,10 @@ members = [
     "auction_svc",
     "trading_svc",
     "wishlist_svc",
+    "pet_svc",
+    "pet_instance_svc",
+    "fight_svc",
+    "wallet_svc",
 ]
 
 [workspace.package]

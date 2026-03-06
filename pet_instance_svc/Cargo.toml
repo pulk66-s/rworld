@@ -1,0 +1,11 @@
+[package]
+name = "pet_instance"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+common = { path = "../common" }
+pet = { path = "../pet_svc" }
+user = { path = "../user_svc" }
+sqlx = { version = "0.8.6", features = ["runtime-tokio", "tls-rustls", "postgres"] }
+serde = { version = "1", features = ["derive"] }

@@ -3,6 +3,7 @@ mod album_storage;
 mod album_service;
 mod album_gateway;
 mod album_renderer;
+pub mod migration;
 
 pub use card::{Card, CardRarity};
 pub use album::*;

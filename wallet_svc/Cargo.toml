@@ -1,0 +1,20 @@
+[package]
+name = "wallet_svc"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+user_svc = { path = "../user_svc", package = "user" }
+history = { path = "../history" }
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "postgres", "chrono"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "1.0"
+async-trait = "0.1"
+
+[[bin]]
+name = "wallet_svc"
+path = "src/main.rs"
