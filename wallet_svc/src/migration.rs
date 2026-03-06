@@ -1,12 +1,21 @@
 use sqlx::PgPool;
 
 pub async fn migrate(pool: &PgPool) -> Result<(), String> {
-    sqlx::query(
-        "CREATE TYPE IF NOT EXISTS transaction_type AS ENUM ('add', 'deduct', 'transfer')"
+    // Create transaction_type enum if it doesn't exist
+    // Note: CREATE TYPE doesn't support IF NOT EXISTS, so we check manually
+    let type_exists: (bool,) = sqlx::query_as(
+        "SELECT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'transaction_type')"
     )
-    .execute(pool)
+    .fetch_one(pool)
     .await
-    .map_err(|e| format!("Failed to create transaction_type enum: {}", e))?;
+    .map_err(|e| format!("Failed to check if transaction_type exists: {}", e))?;
+    
+    if !type_exists.0 {
+        sqlx::query("CREATE TYPE transaction_type AS ENUM ('add', 'deduct', 'transfer')")
+            .execute(pool)
+            .await
+            .map_err(|e| format!("Failed to create transaction_type enum: {}", e))?;
+    }
 
     sqlx::query(
         "CREATE TABLE IF NOT EXISTS coins (

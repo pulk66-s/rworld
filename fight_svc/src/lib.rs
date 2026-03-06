@@ -2,6 +2,7 @@ mod fight;
 mod storage;
 mod service;
 mod gateway;
+pub mod migration;
 
 pub use fight::*;
 pub use storage::*;
